@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Quiz Platform</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #eef2f3;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            max-width: 700px;
+            background: white;
+            padding: 25px;
+            margin: 40px auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px #00000020;
+            text-align: center;
+        }
+        button {
+            padding: 12px 25px;
+            background: #0077ff;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+        }
+        button:hover { background: #005cd1; }
+        .option {
+            padding: 12px;
+            background: #f3f3f3;
+            margin-top: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .option:hover { background: #e1ebff; }
+        .timer-box { color: red; font-size: 20px; margin-bottom: 20px; }
+        input, select { width: 90%; padding: 10px; margin-top: 10px; border-radius: 6px; border: 1px solid #999; }
+        .card { background: #f7f7f7; padding: 15px; margin-top: 10px; border-radius: 6px; text-align: left; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="home">
+    <h1>Online Quiz Platform</h1>
+    <button onclick="showCategories()">Start Quiz</button>
+    <button onclick="showLeaderboard()">Leaderboard</button>
+    <button onclick="showAdmin()">Admin Panel</button>
+</div>
+
+<!-- CATEGORY SELECTION -->
+<div class="container hidden" id="categories">
+    <h1>Select a Quiz Category</h1>
+    <button onclick="startCategory('GK')">General Knowledge</button>
+    <button onclick="startCategory('Science')">Science</button>
+    <button onclick="startCategory('Math')">Mathematics</button>
+    <button onclick="startCategory('Computer')">Computer Science</button>
+    <button onclick="startCategory('History')">History & Geography</button>
+    <button onclick="goHome()">Back</button>
+</div>
+
+<!-- QUIZ -->
+<div class="container hidden" id="quizContainer">
+    <h1 id="category-name"></h1>
+    <div class="timer-box">Time Left: <span id="timer">30s</span></div>
+    <h2 id="question"></h2>
+    <div class="option" id="opt1" onclick="checkAnswer(this.innerHTML)"></div>
+    <div class="option" id="opt2" onclick="checkAnswer(this.innerHTML)"></div>
+    <div class="option" id="opt3" onclick="checkAnswer(this.innerHTML)"></div>
+    <div class="option" id="opt4" onclick="checkAnswer(this.innerHTML)"></div>
+</div>
+
+<!-- RESULT -->
+<div class="container hidden" id="result">
+    <h1>Quiz Completed!</h1>
+    <h2 id="score"></h2>
+    <button onclick="showCategories()">Take Another Quiz</button>
+    <button onclick="goHome()">Home</button>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="container hidden" id="leaderboardContainer">
+    <h1>Leaderboard</h1>
+    <div id="board"></div>
+    <button onclick="goHome()">Back</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="container hidden" id="adminContainer">
+    <h1>Admin Panel - Manage Questions</h1>
+    <h3>Add New Question</h3>
+    <select id="admin-category">
+        <option value="GK">General Knowledge</option>
+        <option value="Science">Science</option>
+        <option value="Math">Mathematics</option>
+        <option value="Computer">Computer Science</option>
+        <option value="History">History & Geography</option>
+    </select>
+    <input type="text" id="admin-question" placeholder="Enter Question">
+    <input type="text" id="admin-opt1" placeholder="Option 1">
+    <input type="text" id="admin-opt2" placeholder="Option 2">
+    <input type="text" id="admin-opt3" placeholder="Option 3">
+    <input type="text" id="admin-opt4" placeholder="Option 4">
+    <input type="text" id="admin-answer" placeholder="Correct Answer">
+    <button onclick="addQuestion()">Add Question</button>
+    <h2>All Questions</h2>
+    <div id="admin-list"></div>
+    <button onclick="goHome()">Back</button>
+</div>
+
+<script>
+// ----------------- QUESTIONS -----------------
+let quizData = JSON.parse(localStorage.getItem("quizData")) || [
+
+    // -------------- GENERAL KNOWLEDGE (10) ----------------
+    { category: "GK", question: "Which is the largest continent?", options: ["Asia", "Africa", "Europe", "Australia"], answer: "Asia" },
+    { category: "GK", question: "Smallest country in the world?", options: ["Vatican City", "Nepal", "Bhutan", "Malta"], answer: "Vatican City" },
+    { category: "GK", question: "Who wrote the national anthem of India?", options: ["Tagore", "Bankim Chandra", "Sarojini Naidu", "Nehru"], answer: "Tagore" },
+    { category: "GK", question: "Fastest land animal?", options: ["Cheetah", "Tiger", "Ostrich", "Leopard"], answer: "Cheetah" },
+    { category: "GK", question: "Which is the tallest mountain?", options: ["Everest", "K2", "Kangchenjunga", "Makalu"], answer: "Everest" },
+    { category: "GK", question: "Who invented the telephone?", options: ["Alexander Graham Bell", "Edison", "Newton", "Einstein"], answer: "Alexander Graham Bell" },
+    { category: "GK", question: "Currency of Japan?", options: ["Yen", "Won", "Baht", "Dollar"], answer: "Yen" },
+    { category: "GK", question: "Which is the longest river?", options: ["Nile", "Amazon", "Yangtze", "Ganga"], answer: "Nile" },
+    { category: "GK", question: "Which planet is known as Morning Star?", options: ["Mars", "Venus", "Jupiter", "Mercury"], answer: "Venus" },
+    { category: "GK", question: "Where is Taj Mahal located?", options: ["Agra", "Delhi", "Mumbai", "Jaipur"], answer: "Agra" },
+
+    // ------------------ SCIENCE (10) ----------------------
+    { category: "Science", question: "What is H2O?", options: ["Water", "Oxygen", "Hydrogen", "Salt"], answer: "Water" },
+    { category: "Science", question: "Closest planet to the Sun?", options: ["Mercury", "Venus", "Earth", "Mars"], answer: "Mercury" },
+    { category: "Science", question: "Gas used by plants?", options: ["CO₂", "Oxygen", "Nitrogen", "Helium"], answer: "CO₂" },
+    { category: "Science", question: "Human heart has how many chambers?", options: ["2", "4", "3", "5"], answer: "4" },
+    { category: "Science", question: "Vitamin from sunlight?", options: ["Vitamin D", "A", "C", "B12"], answer: "Vitamin D" },
+    { category: "Science", question: "Plant process of making food?", options: ["Photosynthesis", "Digestion", "Respiration", "Transpiration"], answer: "Photosynthesis" },
+    { category: "Science", question: "Which organ purifies blood?", options: ["Kidney", "Liver", "Heart", "Lungs"], answer: "Kidney" },
+    { category: "Science", question: "Center of atom?", options: ["Nucleus", "Electron", "Proton", "Neutron"], answer: "Nucleus" },
+    { category: "Science", question: "Which planet has rings?", options: ["Saturn", "Venus", "Mercury", "Earth"], answer: "Saturn" },
+    { category: "Science", question: "Force that pulls toward Earth?", options: ["Gravity", "Magnetism", "Friction", "Tension"], answer: "Gravity" },
+
+    // ------------------ MATH (10) ------------------------
+    { category: "Math", question: "15 × 6?", options: ["90", "80", "85", "75"], answer: "90" },
+    { category: "Math", question: "Square root of 144?", options: ["10", "12", "14", "16"], answer: "12" },
+    { category: "Math", question: "100 ÷ 4?", options: ["25", "20", "30", "40"], answer: "25" },
+    { category: "Math", question: "9²?", options: ["81", "72", "99", "108"], answer: "81" },
+    { category: "Math", question: "50% of 200?", options: ["100", "200", "150", "120"], answer: "100" },
+    { category: "Math", question: "Solve: 7 × 8", options: ["54", "56", "64", "72"], answer: "56" },
+    { category: "Math", question: "Value of PI?", options: ["3.14", "2.14", "4.14", "5.14"], answer: "3.14" },
+    { category: "Math", question: "Solve: 45 + 55", options: ["100", "110", "90", "105"], answer: "100" },
+    { category: "Math", question: "Solve: 120 - 45", options: ["75", "65", "85", "60"], answer: "75" },
+    { category: "Math", question: "12 × 12?", options: ["144", "124", "164", "100"], answer: "144" },
+
+    // ---------------- COMPUTER SCIENCE (10) --------------
+    { category: "Computer", question: "CPU stands for?", options: ["Central Processing Unit", "Computer Power Unit", "Central Program Unit", "Control Process Utility"], answer: "Central Processing Unit" },
+    { category: "Computer", question: "Brain of the computer?", options: ["CPU", "RAM", "Hard Disk", "GPU"], answer: "CPU" },
+    { category: "Computer", question: "Binary code is made of?", options: ["0 & 1", "1 & 2", "2 & 3", "1 & 3"], answer: "0 & 1" },
+    { category: "Computer", question: "Which is NOT an input device?", options: ["Monitor", "Mouse", "Keyboard", "Scanner"], answer: "Monitor" },
+    { category: "Computer", question: "Full form of RAM?", options: ["Random Access Memory", "Read Access Machine", "Real Access Memory", "Random Action Module"], answer: "Random Access Memory" },
+    { category: "Computer", question: "HTML is used for?", options: ["Webpages", "Photos", "Videos", "Database"], answer: "Webpages" },
+    { category: "Computer", question: "Which is an OS?", options: ["Windows", "Python", "Chrome", "Facebook"], answer: "Windows" },
+    { category: "Computer", question: "Google was founded by?", options: ["Larry Page & Sergey Brin", "Mark Zuckerberg", "Bill Gates", "Steve Jobs"], answer: "Larry Page & Sergey Brin" },
+    { category: "Computer", question: "Shortcut for copy?", options: ["Ctrl + C", "Ctrl + X", "Ctrl + V", "Ctrl + P"], answer: "Ctrl + C" },
+    { category: "Computer", question: "Programming language?", options: ["Python", "Google", "Excel", "Word"], answer: "Python" },
+
+    // ------------- HISTORY & GEOGRAPHY (10) ----------------
+    { category: "History", question: "Who discovered America?", options: ["Columbus", "Newton", "Vasco da Gama", "Alexander"], answer: "Columbus" },
+    { category: "History", question: "First President of USA?", options: ["George Washington", "Lincoln", "Jefferson", "John Adams"], answer: "George Washington" },
+    { category: "History", question: "World War II ended in?", options: ["1945", "1939", "1918", "1950"], answer: "1945" },
+    { category: "History", question: "Great Wall is in which country?", options: ["China", "India", "Japan", "Nepal"], answer: "China" },
+    { category: "History", question: "Capital of Australia?", options: ["Canberra", "Sydney", "Melbourne", "Perth"], answer: "Canberra" },
+    { category: "History", question: "Taj Mahal built by?", options: ["Shah Jahan", "Akbar", "Aurangzeb", "Babur"], answer: "Shah Jahan" },
+    { category: "History", question: "Where is Mount Everest?", options: ["Nepal", "India", "China", "Bhutan"], answer: "Nepal" },
+    { category: "History", question: "First man on the moon?", options: ["Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "Michael Collins"], answer: "Neil Armstrong" },
+    { category: "History", question: "Longest river in India?", options: ["Ganga", "Yamuna", "Godavari", "Kaveri"], answer: "Ganga" },
+    { category: "History", question: "Which country is called Land of Rising Sun?", options: ["Japan", "China", "Korea", "Thailand"], answer: "Japan" }
+
+];
+
+localStorage.setItem("quizData", JSON.stringify(quizData));
+
+// -------------------- APP LOGIC -----------------
+let category = '';
+let filteredQuiz = [];
+let index = 0;
+let score = 0;
+let timeLeft = 30;
+let timer;
+
+// ---------------- NAVIGATION ----------------
+function hideAll() {
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("categories").classList.add("hidden");
+    document.getElementById("quizContainer").classList.add("hidden");
+    document.getElementById("result").classList.add("hidden");
+    document.getElementById("leaderboardContainer").classList.add("hidden");
+    document.getElementById("adminContainer").classList.add("hidden");
+}
+
+function goHome() { hideAll(); document.getElementById("home").classList.remove("hidden"); }
+function showCategories() { hideAll(); document.getElementById("categories").classList.remove("hidden"); }
+function showLeaderboard() {
+    hideAll();
+    document.getElementById("leaderboardContainer").classList.remove("hidden");
+    let board = JSON.parse(localStorage.getItem("leaderboard")) || [];
+    let html = "";
+    board.forEach((item,i)=>{ html+=`<div class="card"><h3>#${i+1} - ${item.category}</h3><p>Score: ${item.score}</p><p>${item.date}</p></div>`; });
+    document.getElementById("board").innerHTML = html || "<p>No results yet.</p>";
+}
+function showAdmin() { hideAll(); document.getElementById("adminContainer").classList.remove("hidden"); loadAdminQuestions(); }
+
+// ---------------- QUIZ ----------------
+function startCategory(cat){
+    category = cat;
+    filteredQuiz = quizData.filter(q=>q.category===cat);
+    index=0; score=0;
+    hideAll();
+    document.getElementById("quizContainer").classList.remove("hidden");
+    loadQuestion();
+}
+
+function loadQuestion(){
+    if(index>=filteredQuiz.length){ finishQuiz(); return; }
+    timeLeft=30;
+    startTimer();
+    let q = filteredQuiz[index];
+    document.getElementById("category-name").innerHTML = category + " Quiz";
+    document.getElementById("question").innerHTML = q.question;
+    document.getElementById("opt1").innerHTML = q.options[0];
+    document.getElementById("opt2").innerHTML = q.options[1];
+    document.getElementById("opt3").innerHTML = q.options[2];
+    document.getElementById("opt4").innerHTML = q.options[3];
+}
+
+function startTimer(){
+    clearInterval(timer);
+    document.getElementById("timer").innerHTML = timeLeft+"s";
+    timer=setInterval(()=>{
+        timeLeft--; document.getElementById("timer").innerHTML = timeLeft+"s";
+        if(timeLeft<=0) nextQuestion();
+    },1000);
+}
+
+function checkAnswer(selected){
+    if(selected===filteredQuiz[index].answer) score++;
+    nextQuestion();
+}
+
+function nextQuestion(){ index++; loadQuestion(); }
+
+function finishQuiz(){
+    clearInterval(timer);
+    localStorage.setItem("finalScore",score);
+    saveLeaderboard(score);
+    hideAll();
+    document.getElementById("result").classList.remove("hidden");
+    document.getElementById("score").innerHTML = "Your Score: "+score;
+}
+
+function saveLeaderboard(score){
+    let board = JSON.parse(localStorage.getItem("leaderboard"))||[];
+    board.push({category, score, date:new Date().toLocaleString()});
+    board.sort((a,b)=>b.score-a.score);
+    localStorage.setItem("leaderboard",JSON.stringify(board));
+}
+
+// ---------------- ADMIN ----------------
+function addQuestion(){
+    const cat=document.getElementById("admin-category").value;
+    const q=document.getElementById("admin-question").value;
+    const o1=document.getElementById("admin-opt1").value;
+    const o2=document.getElementById("admin-opt2").value;
+    const o3=document.getElementById("admin-opt3").value;
+    const o4=document.getElementById("admin-opt4").value;
+    const ans=document.getElementById("admin-answer").value;
+    if(!q||!o1||!o2||!o3||!o4||!ans){ alert("Fill all fields"); return; }
+    quizData.push({category:cat,question:q,options:[o1,o2,o3,o4],answer:ans});
+    localStorage.setItem("quizData",JSON.stringify(quizData));
+    loadAdminQuestions();
+    alert("Question added!");
+}
+
+function loadAdminQuestions(){
+    let html = "";
+    quizData.forEach((q,i)=>{
+        html+=`<div class="card"><h4>${i+1}. [${q.category}] ${q.question}</h4><p>Options: ${q.options.join(", ")}</p><p>Answer: ${q.answer}</p></div>`;
+    });
+    document.getElementById("admin-list").innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
